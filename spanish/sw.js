@@ -1,0 +1,4 @@
+const V='espanol-v1',F=["./", "index.html", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png", "audio/charla.json", "audio/core.json", "audio/fast.json", "audio/nums.json", "audio/scenes.json", "audio/sounds.json", "audio/words.json"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&(e.request.url.includes('fonts.g')||e.request.url.startsWith(self.location.origin))){const c=res.clone();caches.open(V).then(ca=>ca.put(e.request,c))}return res}).catch(()=>r)))});

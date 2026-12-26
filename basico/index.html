@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Español básico</title>
+<meta name="claude:search" content="A Spanish practice app built around a sentence builder: pick how the sentence starts, who it is about, what and when, switch it between statement, question and no, and hear the whole sentence. A test mode gives the English and asks for the Spanish pieces. Also has picture cards for colours, days, months, numbers, clothes, food and more, all with recorded Spanish voices, on warm yellow and night navy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Básico"><meta name="theme-color" content="#fff8e6">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#141b33);--ink:light-dark(#14213d,#f5efe0);--card:light-dark(#fff,#1e2747);--line:light-dark(#14213d26,#f5efe02e);--soft:light-dark(#14213db0,#f5efe0b8);--hot:#d63f22;--ok:#1f7f74;--sun:light-dark(#ffd766,#2b3a75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;border-bottom:2px solid var(--line)}
+.top,.tabs,main{max-width:760px;margin:auto}.top{display:flex;gap:8px;align-items:center}
+h1{font-size:24px;line-height:1.05;margin:0 auto 0 0}
+.tabs{margin-top:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.pill,.tabs button{flex:none;padding:0 14px;border-radius:12px;font-weight:600;border:2px solid var(--line)}.pill{border-color:var(--ink)}
+.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pill[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+main{padding:12px 16px calc(env(safe-area-inset-bottom) + 60px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.note{color:var(--soft);font-size:15px;margin:12px 0}.note b{color:var(--ink)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}.seg button{padding:0 14px;font-weight:600;flex:1 1 auto}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style></head><body>
+<style>
+.out{position:sticky;top:var(--hh,118px);z-index:4;background:var(--sun);border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 6px 16px #0002}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:46px;font-size:23px;font-weight:700;line-height:1.15}
+.blocks span{border-radius:12px;padding:8px 11px;color:#fff}.blocks i{font-style:normal;font-size:30px;padding:0 1px}
+.b-no{background:#a3271b}.b-mid{background:#14213d}.b-when{background:#1c6796}.blocks .gap{background:none;border:2px dashed var(--ink);color:var(--ink);opacity:.6;font-size:17px;font-weight:600}
+.eng{margin:8px 2px 10px;font-size:17px}.eng.big{font-size:24px;font-weight:700;line-height:1.2;margin:2px 2px 10px}
+.act{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.act button{border-radius:12px;font-weight:700;padding:0 16px;border:2px solid var(--ink)}.act .main{background:var(--ink);color:var(--bg);flex:1 1 110px}
+h2{font-size:18px;margin:20px 0 8px;display:flex;align-items:baseline;gap:8px}h2 small{font-weight:400;font-size:14px;color:var(--soft)}
+.start{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.o{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 13px;text-align:start;line-height:1.2;font-weight:700;font-size:18px}
+.o small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.o[aria-pressed=true]{background:var(--c,var(--ink));border-color:var(--c,var(--ink));color:var(--t,var(--bg))}.o[aria-pressed=true] small{color:inherit}
+.who .o{border-color:var(--c)}
+.tip{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0 0}
+.res{font-weight:700;font-size:18px;margin:10px 2px}.res p{margin:4px 0;font-weight:400;font-size:16px}
+.saved{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;margin-bottom:8px}.saved.on{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.saved .t{flex:1;text-align:start;font-weight:600;font-size:18px;padding:6px 0}.saved .t small{display:block;font-weight:400;font-size:14px;color:var(--soft)}.saved .x{width:44px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center}.c .em{display:block;font-size:34px;line-height:1.2;min-height:42px}
+.c .es,.l .a{font-size:19px;font-weight:700}.c .es{display:block;margin-top:6px}.en{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.l{display:block;width:100%;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;text-align:start;margin-bottom:10px}.l .q{display:block}.l .a{display:block}.l .a b{color:light-dark(#d63f22,#ff8a70)}
+.c.on,.l.on{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+.noen .en{display:none}.hid .es,.hid .a{filter:blur(8px)}.hid .shown .es,.hid .shown .a{filter:none}
+.foot{font-size:14px;color:var(--soft);text-align:center;margin-top:28px}
+</style>
+<header><div class="top"><h1 id="ttl">Frases</h1><button class="pill" id="slow" aria-pressed="false">Slow</button></div><nav class="tabs" id="tabs"></nav></header>
+<main id="mf">
+<div class="seg" id="fm"><button id="fm0" aria-pressed="true">Build</button><button id="fm1" aria-pressed="false">Test me</button></div>
+<section class="out"><div id="eng1" class="eng big" hidden></div><div class="blocks" id="blocks" lang="es" aria-live="polite"></div><div id="eng0" class="eng"></div><div class="res" id="res" hidden></div><div class="act" id="act"></div></section>
+<div class="row" id="scope" hidden></div>
+<div class="seg" id="modes" style="margin-top:14px"></div>
+<div id="s1"><h2>Start</h2><div class="start" id="start"></div></div>
+<div id="s2"><h2>Who <small>ella also covers él and usted</small></h2><div class="opts who" id="who"></div></div>
+<div id="s3"><h2>What</h2><div class="opts" id="what"></div></div>
+<div id="s4"><h2>When</h2><div class="opts" id="when"></div></div>
+<p class="tip" id="tip"></p>
+<div id="s5"><h2>My sentences <small id="scount"></small></h2><div class="row" id="srow" style="margin-top:0"><button class="pill" id="sall" aria-pressed="false">Loop them</button></div><div id="slist"></div></div>
+</main>
+<main id="mw" hidden><div class="row" style="margin-top:0"><button class="pill" id="shadow" aria-pressed="false">Shadow</button><button class="pill" id="hide" aria-pressed="false">Test me</button><button class="pill" id="en" aria-pressed="false">English</button></div><p class="note" id="wst" aria-live="polite"></p><div id="wbody"></div></main>
+<p class="foot" id="foot"></p>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("eb_"+k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("eb_"+k,JSON.stringify(v))}catch(e){}}};
+const cap=s=>s[0].toUpperCase()+s.slice(1),rnd=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const PER=[["yo","I","#c23f20"],["tú","you","#1f7f74"],["ella","she","#7a45c4"],["nosotros","we","#946200"],["ellos","they","#1a5fd0"]];
+const MODE={p:"Statement",q:"Question",n:"No"};
+let P,T,W,IX;
+
+/* ---- audio: one mp3 per section, index.json says where each clip sits ---- */
+const a=new Audio(),packs={};let run=0,url="",unlocked=false,timer=0;
+a.preservesPitch=true;
+const SILENT="data:audio/mpeg;base64,//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
+addEventListener("click",()=>{if(unlocked)return;unlocked=true;if(a.paused&&!a.src){a.src=SILENT;a.play().catch(()=>{})}},true);
+const pack=g=>packs[g]||(packs[g]=fetch("audio/"+g+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[g];throw e}));
+const play=async(g,k)=>{const me=++run;clearTimeout(timer);a.pause();try{const b=await pack(g);if(me!==run)return false;const[o,n]=IX[g][k];URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b.slice(o,o+n)],{type:"audio/mpeg"}));
+ a.src=url;a.playbackRate=a.defaultPlaybackRate=S.slow?.72:1;await new Promise((ok,no)=>{a.onended=ok;a.onerror=no;a.onpause=()=>{if(me!==run)ok()};a.play().catch(no)});return me===run}catch(e){if(me===run)$("foot").textContent="That voice couldn't load. Check your connection and tap again.";return false}};
+const wait=ms=>{const me=run;return new Promise(r=>timer=setTimeout(()=>r(me===run),ms))};
+const stop=()=>{run++;clearTimeout(timer);a.pause();looping=shadowing=false;document.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));$("sall").textContent="Loop them";$("sall").setAttribute("aria-pressed",false);$("shadow").textContent="Shadow";$("shadow").setAttribute("aria-pressed",false);$("wst").textContent=""};
+
+/* ---- state ---- */
+let S=Object.assign({tab:"frases",slow:false,en:false,pat:"tener",p:1,mo:"q",m:0,t:"",scope:"all"},ls.get("st2",{})),saved=ls.get("saved",[]),looping=false,shadowing=false,hid=false;
+const save=()=>ls.set("st2",S);
+const pat=id=>P.find(x=>x.id===id),cell=s=>pat(s.pat).c[s.p+s.mo+s.m];
+const askable=(P_,p)=>!!P_.c[p+"q0"];
+/* keep the selection on something that exists */
+const fix=()=>{let P_=pat(S.pat);if(!P_){S.pat="tener";P_=pat("tener")}if(!P_.modes.includes(S.mo))S.mo=P_.modes[0];if(P_.one)S.p=0;if(!P_.m[S.m])S.m=0;if(!cell(S)){S.p=1}if(!P_.m[S.m].t.includes(S.t))S.t=""};
+const text=s=>{const[pre,x,y]=cell(s),z=cap([pre,x,y,s.t].filter(Boolean).join(" "));return s.mo==="q"?`¿${z}?`:z+"."};
+const eng=s=>cap(cell(s)[3]+(s.t?" "+T[s.t]:""))+(s.mo==="q"?"?":".");
+const say=s=>play(s.pat,s.p+s.mo+s.m+s.t);
+const blocks=s=>{const[pre,x,y]=cell(s),l=[];if(pre)l.push(["b-no",pre]);l.push(["",x]);if(y)l.push(["b-mid",y]);if(s.t)l.push(["b-when",s.t]);
+ return(s.mo==="q"?"<i>¿</i>":"")+l.map(([c,t],i)=>`<span class="${c}"${c?"":` style="background:${pat(s.pat).one?"#14213d":PER[s.p][2]}"`}>${esc(i?t:cap(t))}</span>`).join("")+(s.mo==="q"?"<i>?</i>":"")};
+const opts=(id,items,cb)=>{$(id).innerHTML=items.map((o,i)=>`<button class="o" id="${id}_${i}" aria-pressed="${!!o.on}"${o.off?" disabled":""} style="${o.c?`--c:${o.c};--t:#fff`:""}"><span lang="es">${esc(o.es)}</span>${o.en?`<small>${esc(o.en)}</small>`:""}</button>`).join("");items.forEach((o,i)=>$(id+"_"+i).onclick=()=>{const y=$(id).scrollLeft;cb(o.v);$(id).scrollLeft=y;$(id+"_"+i)?.focus({preventScroll:true})})};
+const segs=(id,items,cur,cb)=>{$(id).innerHTML=items.map(([v,l,off],i)=>`<button id="${id}_${i}" aria-pressed="${v===cur}"${off?" disabled":""}>${l}</button>`).join("");items.forEach(([v],i)=>$(id+"_"+i).onclick=()=>cb(v))};
+/* what a middle piece looks like for this person and mode */
+const midLabel=(P_,i,p,mo)=>{const c=P_.c[p+mo+i]||P_.c["1"+mo+i]||P_.c["1q"+i]||P_.c["0p"+i];return P_.v===null?P_.m[i].l:P_.id==="este"?c[1]+" "+c[2]:c[2]};
+const formOf=(P_,i,p)=>P_.v?P_.v[p]:(P_.c[p+"p"+i]||P_.c[p+"q"+i]||["","—"])[1];
+
+/* ---- build ---- */
+let testing=false,Q=null,A_=null,done=false,hits=0,tries=0;
+const same=(x,y)=>["pat","p","mo","m","t"].every(k=>x[k]===y[k]);
+const drawBuild=speak=>{fix();save();const P_=pat(S.pat);
+ $("eng1").hidden=true;$("eng0").hidden=false;$("res").hidden=true;$("scope").hidden=true;$("s1").hidden=$("s5").hidden=$("tip").hidden=false;
+ $("blocks").innerHTML=blocks(S);$("eng0").textContent=eng(S);
+ const isS=saved.some(x=>same(x,S));$("act").innerHTML=`<button class="main" id="bp">Play</button><button id="bs">${isS?"Saved":"Save"}</button><button id="br">Random</button>`;
+ $("bp").onclick=()=>{stop();say(S)};$("bs").onclick=()=>{saved=isS?saved.filter(x=>!same(x,S)):[...saved,{pat:S.pat,p:S.p,mo:S.mo,m:S.m,t:S.t}];ls.set("saved",saved);drawBuild()};$("br").onclick=()=>{Object.assign(S,random("all"));go()};
+ const go=()=>{stop();drawBuild(true)};
+ $("modes").hidden=P_.modes.length<2;segs("modes",[...P_.modes].map(m=>[m,MODE[m]]),S.mo,m=>{S.mo=m;if(m==="q"&&!askable(P_,S.p))S.p=1;go()});
+ opts("start",P.map(x=>({v:x.id,es:x.name,en:x.en,on:x.id===S.pat})),v=>{S.pat=v;S.m=0;S.t="";const n=pat(v);if(S.mo==="q"&&!n.one&&!askable(n,S.p))S.p=1;go()});
+ $("s2").hidden=!!P_.one;if(!P_.one)opts("who",PER.map((q,p)=>({v:p,es:formOf(P_,S.m,p),en:`${q[0]} · ${q[1]}`,on:p===S.p,off:!P_.c[p+S.mo+S.m],c:q[2]})),v=>{S.p=v;go()});
+ opts("what",P_.m.map((m,i)=>({v:i,es:midLabel(P_,i,S.p,S.mo),en:P_.id==="este"?"":m.e,on:i===S.m})),v=>{S.m=v;go()});
+ const ts=P_.m[S.m].t;$("s4").hidden=!ts.length;opts("when",[{v:"",es:"—",en:"no time",on:!S.t},...ts.map(t=>({v:t,es:t,en:T[t],on:t===S.t,c:"#1c6796"}))],v=>{S.t=v;go()});
+ $("tip").innerHTML=P_.tip+(S.mo==="q"&&P_.v&&!P_.one?" <br>To ask, use <b>the same words</b> and let your voice rise at the end.":"");drawSaved();if(speak)say(S)};
+const random=scope=>{const P_=scope==="all"?rnd(P):pat(scope),k=rnd(Object.keys(P_.c)),m=+k[2];return{pat:P_.id,p:+k[0],mo:k[1],m,t:Math.random()<.25?"":rnd(P_.m[m].t)||""}};
+const drawSaved=()=>{$("scount").textContent=saved.length?saved.length:"";$("srow").hidden=!saved.length;$("slist").innerHTML=saved.length?saved.map((s,i)=>`<div class="saved" id="sv${i}"><button class="t" id="svt${i}"><span lang="es">${esc(text(s))}</span><small>${esc(eng(s))}</small></button><button class="x" id="svx${i}" aria-label="Remove">✕</button></div>`).join(""):`<p class="note" style="margin-top:0">Tap Save on a sentence you want to keep, then loop them for shadowing.</p>`;
+ saved.forEach((s,i)=>{$("svt"+i).onclick=()=>{stop();say(s)};$("svx"+i).onclick=()=>{stop();saved.splice(i,1);ls.set("saved",saved);drawBuild()}})};
+/* loop: hear it, a gap to repeat it, next, round again */
+$("sall").onclick=async()=>{if(looping)return stop();stop();looping=true;$("sall").textContent="Stop";$("sall").setAttribute("aria-pressed",true);const list=saved.slice();
+ for(let i=0;looping;i=(i+1)%list.length){document.querySelectorAll(".saved.on").forEach(e=>e.classList.remove("on"));$("sv"+i)?.classList.add("on");if(!await say(list[i])){if(looping)stop();return}if(!await wait(a.duration*1000/a.playbackRate*1.2+600))return}};
+
+/* ---- test ---- */
+const newQ=()=>{stop();let n;do n=random(S.scope);while(Q&&same(n,Q));Q=n;const P_=pat(Q.pat);pack(Q.pat).catch(()=>{});done=false;
+ A_={pat:Q.pat,p:P_.one?0:null,mo:P_.modes.length<2?P_.modes[0]:null,m:null,t:P_.m[Q.m].t.length?null:""};
+ A_.whos=shuf([0,1,2,3,4].filter(p=>P_.c[p+"p0"]||P_.c[p+"q0"]));A_.whats=shuf([Q.m,...shuf(P_.m.map((_,i)=>i).filter(i=>i!==Q.m)).slice(0,3)]);A_.whens=shuf(P_.m[Q.m].t);drawTest()};
+const drawTest=()=>{const P_=pat(Q.pat);$("eng0").hidden=true;$("eng1").hidden=false;$("eng1").textContent=eng(Q);$("s1").hidden=$("s5").hidden=true;$("scope").hidden=false;$("tip").hidden=!done;$("tip").innerHTML=P_.tip;
+ $("scope").innerHTML=[["all","Mix of everything"],[S.pat,"Only "+pat(S.pat).name]].map(([v,l],i)=>`<button class="pill" id="sc${i}" aria-pressed="${S.scope===v}">${esc(l)}</button>`).join("");$("sc0").onclick=()=>{S.scope="all";save();newQ()};$("sc1").onclick=()=>{S.scope=S.pat;save();newQ()};
+ const mo=A_.mo||"p",vi=P_.v?0:A_.m??Q.m;
+ if(done)$("blocks").innerHTML=blocks(Q);
+ else{const g=(ok,l,c,st)=>ok!=null?`<span class="${c}"${st?` style="background:${st}"`:""}>${esc(ok)}</span>`:`<span class="gap">${l}</span>`;
+  $("blocks").innerHTML=(A_.mo==="q"?"<i>¿</i>":"")+(A_.mo==="n"&&P_.id!=="este"?g("no","","b-no"):"")+(P_.id==="donde"?g(A_.m!=null?P_.c["1q"+A_.m][0]:null,"question word","b-no"):"")
+  +(P_.one?(P_.id==="hay"?g("hay","","b-mid"):""):g(A_.p!=null?formOf(P_,vi,A_.p):null,"who","",A_.p!=null?PER[A_.p][2]:""))
+  +(P_.id==="donde"?"":g(A_.m!=null?(P_.v===null?P_.c[(A_.p??1)+"p"+A_.m][2]||null:midLabel(P_,A_.m,A_.p??1,P_.modes.includes(mo)?mo:"p")):null,"what","b-mid"))
+  +(A_.t===""?"":g(A_.t,"when","b-when"))+(A_.mo==="q"?"<i>?</i>":"");
+  if(P_.v===null&&P_.id!=="donde"&&A_.m!=null&&!P_.c["1p"+A_.m][2])$("blocks").querySelectorAll(".gap").forEach(e=>e.textContent==="what"&&e.remove())}
+ $("modes").hidden=P_.modes.length<2||done;if(!done)segs("modes",[...P_.modes].map(m=>[m,MODE[m]]),A_.mo,m=>{A_.mo=m;drawTest()});
+ $("s2").hidden=!!P_.one||done;$("s3").hidden=done;$("s4").hidden=done||!P_.m[Q.m].t.length;
+ if(!done){if(!P_.one)opts("who",A_.whos.map(p=>({v:p,es:formOf(P_,vi,p),on:A_.p===p})),v=>{A_.p=v;drawTest()});
+  opts("what",A_.whats.map(i=>({v:i,es:midLabel(P_,i,A_.p??1,P_.modes.includes(mo)?mo:"p"),on:A_.m===i})),v=>{A_.m=v;drawTest()});
+  opts("when",[{v:"",es:"—",en:"no time",on:A_.t===""},...A_.whens.map(t=>({v:t,es:t,on:A_.t===t,c:"#1c6796"}))],v=>{A_.t=v;drawTest()})}
+ const ready=["p","mo","m","t"].every(k=>A_[k]!=null);
+ $("act").innerHTML=done?`<button class="main" id="tn">Next</button><button id="th">Hear it</button>`:`<button class="main" id="tc"${ready?"":" disabled"}>Check</button><button id="tg">Show me</button>`;
+ if(done){$("tn").onclick=newQ;$("th").onclick=()=>{stop();say(Q)}}else{$("tc").onclick=()=>check(true);$("tg").onclick=()=>check(false)}
+ if(!done){$("res").hidden=true}};
+const check=tried=>{const P_=pat(Q.pat),bad=[];if(tried){tries++;
+  if(A_.mo!==Q.mo)bad.push({q:"It's a question, so it needs ¿ ?",n:"It's a negative, so start with <b>no</b>.",p:"It's a plain statement."}[Q.mo]);
+  if(A_.p!==Q.p)bad.push(`<b>${esc(formOf(P_,Q.m,A_.p))}</b> means “${PER[A_.p][1]}”. For “${PER[Q.p][1]}” it's <b>${esc(formOf(P_,Q.m,Q.p))}</b>.`);
+  if(A_.m!==Q.m)bad.push(P_.v===null||P_.id==="este"?"The middle was a different one.":`<b>${esc(midLabel(P_,A_.m,Q.p,Q.mo))}</b> is “${esc(P_.m[A_.m].e)}”.`);
+  if(A_.t!==Q.t)bad.push(Q.t?`“${T[Q.t]}” is <b>${esc(Q.t)}</b>.`:"There's no time in this one.");if(!bad.length)hits++}
+ done=true;drawTest();$("res").hidden=false;$("res").innerHTML=tried?(bad.length?"Not quite."+bad.map(b=>`<p>${b}</p>`).join(""):`¡Eso es! <p>${hits} of ${tries} right this session.</p>`):"Now say it out loud.";stop();say(Q)};
+$("fm0").onclick=()=>setTest(false);$("fm1").onclick=()=>setTest(true);
+const setTest=t=>{stop();testing=t;$("fm0").setAttribute("aria-pressed",!t);$("fm1").setAttribute("aria-pressed",t);if(t){if(S.scope!=="all")S.scope=S.pat;newQ()}else{$("s3").hidden=false;drawBuild()}};
+
+/* ---- word tabs ---- */
+const drawWords=c=>{$("wbody").innerHTML=`<p class="note">${esc(c.tip)}</p>`+(c.lines?c.lines.map((l,i)=>`<button class="l" id="w${i}"><span class="q" lang="es">${esc(l.q)}</span><span class="a" lang="es">${l.a}</span><span class="en">${esc(l.en)}</span></button>`).join(""):`<div class="grid">${c.words.map((w,i)=>`<button class="c" id="w${i}"><span class="em">${esc(w[0])}</span><span class="es" lang="es">${esc(w[1])}</span><span class="en">${esc(w[2])}</span></button>`).join("")}</div>`);
+ (c.lines||c.words).forEach((_,i)=>$("w"+i).onclick=()=>{stop();$("w"+i).classList.add("shown","on");sayW(c,i).then(ok=>ok&&$("w"+i)?.classList.remove("on"))})};
+const sayW=async(c,i)=>{const g="w_"+c.id;if(!c.lines)return play(g,i);return await play(g,i+"q")&&await wait(350)&&await play(g,i+"a")};
+$("shadow").onclick=async()=>{if(shadowing)return stop();stop();shadowing=true;$("shadow").textContent="Stop";$("shadow").setAttribute("aria-pressed",true);const c=W.find(x=>x.id===S.tab),n=(c.lines||c.words).length;
+ for(let i=0;i<n&&shadowing;i++){const e=$("w"+i);document.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));e.classList.add("on");e.scrollIntoView({block:"center",behavior:"smooth"});
+  $("wst").textContent="Listen…";if(!await sayW(c,i))break;$("wst").textContent="Your turn, say it";if(!await wait((c.lines?2.4:1.3)*a.duration*1000/a.playbackRate+700))return;e.classList.add("shown");$("wst").textContent="Once more…";if(!await sayW(c,i))break;if(!await wait(600))return}
+ if(shadowing)stop()};
+$("hide").onclick=()=>{hid=!hid;$("mw").classList.toggle("hid",hid);$("hide").setAttribute("aria-pressed",hid);document.querySelectorAll(".shown").forEach(e=>e.classList.remove("shown"))};
+const paintEn=()=>{$("mw").classList.toggle("noen",!S.en);$("en").setAttribute("aria-pressed",S.en)};$("en").onclick=()=>{S.en=!S.en;save();paintEn()};
+
+/* ---- tabs ---- */
+$("slow").onclick=()=>{S.slow=!S.slow;save();$("slow").setAttribute("aria-pressed",S.slow);a.playbackRate=S.slow?.72:1};
+const show=id=>{stop();S.tab=id;save();const f=id==="frases",c=W.find(x=>x.id===id);[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.id==="tb_"+id));$("tb_"+id).scrollIntoView({inline:"center",block:"nearest"});$("mf").hidden=!f;$("mw").hidden=f;$("ttl").textContent=f?"Frases":c.name.replace(/^\S+\s/,"");if(f)setTest(testing);else{pack("w_"+id).catch(()=>{});drawWords(c)}scrollTo(0,0);hh()};
+const hh=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+6+"px");addEventListener("resize",hh);
+
+/* ---- start, then store every voice for offline use ---- */
+const offline=async()=>{if(!("serviceWorker"in navigator))return;try{const r=await navigator.serviceWorker.register("sw.js");r.update().catch(()=>{});await navigator.serviceWorker.ready;const ca=await caches.open("basico-voices-1"),gs=Object.keys(IX);let n=0;
+  for(const g of gs){const u="audio/"+g+".mp3";if(!await ca.match(u)){$("foot").textContent=`Saving voices for offline: ${n} of ${gs.length}`;await ca.add(u)}n++}$("foot").textContent="All voices saved. Works offline."}catch(e){}};
+Promise.all(["data.json","audio/index.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,ix])=>{P=d.P;T=d.T;W=d.W;IX=ix;if(S.tab!=="frases"&&!W.find(x=>x.id===S.tab))S.tab="frases";
+ $("tabs").innerHTML=[["frases","Frases"],...W.map(c=>[c.id,c.name])].map(([i,n])=>`<button id="tb_${i}">${esc(n)}</button>`).join("");["frases",...W.map(c=>c.id)].forEach(i=>$("tb_"+i).onclick=()=>show(i));
+ $("slow").setAttribute("aria-pressed",S.slow);paintEn();fix();pack(S.pat).catch(()=>{});show(S.tab);offline()}).catch(()=>$("foot").textContent="Couldn't load. Open it once with a connection and it will work offline after that.");
+document.fonts?.ready.then(hh);
+}</script></body></html>

@@ -18,6 +18,9 @@ def timed(path):
     import onnx; from onnx import helper,TensorProto
     m=onnx.load(path);n=next(x for x in m.graph.node if x.name=="/encoder/Clip")
     m.graph.output.append(helper.make_tensor_value_info(n.output[0],TensorProto.FLOAT,None));return m.SerializeToString()
+def enye(ph):
+    """The model turns ñ into a "j" sound (manjana). n+y with the stress before it comes out as a clean ñ."""
+    return ph.replace("ɲˈ","ˈnj").replace("ɲ","nj")
 def record(k,n):
     """Single words sound poor on their own, so they are spoken after a lead-in phrase that is then cut off.
     word_takes.json: words that needed another cut point ("-2","0"), another lead-in ("b-1") or none ("plain")."""
@@ -31,7 +34,7 @@ def record(k,n):
         if os.path.exists(p): continue
         take=takes.get(t,"-1") if t in words else "plain"; lead=""
         if take!="plain": lead=T.phonemize("Muy bien." if take[0]=="b" else "Escucha y repite.","es-419")+" "
-        tk=T.tokenize(lead+T.phonemize(t,"es-419"))
+        tk=T.tokenize(lead+enye(T.phonemize(t,"es-419")))
         y,d=S.run(None,{"input_ids":np.array([[0,*tk,0]],dtype=np.int64),"style":V[v][len(tk)],"speed":np.array([1],dtype=np.float32)}); y=y.reshape(-1).copy(); d=d.reshape(-1)
         if lead: y=y[int((d[:1+len(T.tokenize(lead))].sum()+int(take.strip("b")))*600):].copy(); y[:240]*=np.linspace(0,1,240)
         e=np.abs(y)>abs(y).max()*.015; a,b=0 if lead else e.argmax(),len(y)-e[::-1].argmax()
@@ -41,10 +44,10 @@ def pack():
     out={};idx={}
     for g,k,t,v in jobs():
         b=open(path(t,v),"rb").read(); o=out.setdefault(g,bytearray()); idx.setdefault(g,{})[k]=[len(o),len(b)]; o+=b
-    for g,o in out.items(): open(f"{H}/../audio/{g}.mp3","wb").write(o)
+    for g,o in out.items(): open(f"{H}/../voices-2/{g}.mp3","wb").write(o)
     d,_=build(); d["W"]=json.load(open(H+"/words.json"))
     json.dump(d,open(H+"/../data.json","w"),ensure_ascii=False,separators=(",",":"))
-    json.dump(idx,open(H+"/../audio/index.json","w"),ensure_ascii=False,separators=(",",":"))
+    json.dump(idx,open(H+"/../voices-2/index.json","w"),ensure_ascii=False,separators=(",",":"))
     print({g:len(o)//1024 for g,o in out.items()},"KB; total MB",sum(map(len,out.values()))/1e6)
 if __name__=="__main__":
     if sys.argv[1]=="pack": pack()

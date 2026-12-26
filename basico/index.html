@@ -77,7 +77,7 @@ const a=new Audio(),packs={};let run=0,url="",unlocked=false,timer=0;
 a.preservesPitch=true;
 const SILENT="data:audio/mpeg;base64,//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
 addEventListener("click",()=>{if(unlocked)return;unlocked=true;if(a.paused&&!a.src){a.src=SILENT;a.play().catch(()=>{})}},true);
-const pack=g=>packs[g]||(packs[g]=fetch("audio/"+g+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[g];throw e}));
+const pack=g=>packs[g]||(packs[g]=fetch("voices-2/"+g+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[g];throw e}));
 const play=async(g,k)=>{const me=++run;clearTimeout(timer);a.pause();try{const b=await pack(g);if(me!==run)return false;const[o,n]=IX[g][k];URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([b.slice(o,o+n)],{type:"audio/mpeg"}));
  a.src=url;a.playbackRate=a.defaultPlaybackRate=S.slow?.72:1;await new Promise((ok,no)=>{a.onended=ok;a.onerror=no;a.onpause=()=>{if(me!==run)ok()};a.play().catch(no)});return me===run}catch(e){if(me===run)$("foot").textContent="That voice couldn't load. Check your connection and tap again.";return false}};
 const wait=ms=>{const me=run;return new Promise(r=>timer=setTimeout(()=>r(me===run),ms))};
@@ -172,9 +172,9 @@ const show=id=>{stop();S.tab=id;save();const f=id==="frases",c=W.find(x=>x.id===
 const hh=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+6+"px");addEventListener("resize",hh);
 
 /* ---- start, then store every voice for offline use ---- */
-const offline=async()=>{if(!("serviceWorker"in navigator))return;try{const r=await navigator.serviceWorker.register("sw.js");r.update().catch(()=>{});await navigator.serviceWorker.ready;const ca=await caches.open("basico-voices-1"),gs=Object.keys(IX);let n=0;
-  for(const g of gs){const u="audio/"+g+".mp3";if(!await ca.match(u)){$("foot").textContent=`Saving voices for offline: ${n} of ${gs.length}`;await ca.add(u)}n++}$("foot").textContent="All voices saved. Works offline."}catch(e){}};
-Promise.all(["data.json","audio/index.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,ix])=>{P=d.P;T=d.T;W=d.W;IX=ix;if(S.tab!=="frases"&&!W.find(x=>x.id===S.tab))S.tab="frases";
+const offline=async()=>{if(!("serviceWorker"in navigator))return;if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true});try{const r=await navigator.serviceWorker.register("sw.js");r.update().catch(()=>{});await navigator.serviceWorker.ready;const ca=await caches.open("basico-voices-2"),gs=Object.keys(IX);let n=0;
+  for(const g of gs){const u="voices-2/"+g+".mp3";if(!await ca.match(u)){$("foot").textContent=`Saving voices for offline: ${n} of ${gs.length}`;await ca.add(u)}n++}$("foot").textContent="All voices saved. Works offline."}catch(e){}};
+Promise.all(["data.json","voices-2/index.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,ix])=>{P=d.P;T=d.T;W=d.W;IX=ix;if(S.tab!=="frases"&&!W.find(x=>x.id===S.tab))S.tab="frases";
  $("tabs").innerHTML=[["frases","Frases"],...W.map(c=>[c.id,c.name])].map(([i,n])=>`<button id="tb_${i}">${esc(n)}</button>`).join("");["frases",...W.map(c=>c.id)].forEach(i=>$("tb_"+i).onclick=()=>show(i));
  $("slow").setAttribute("aria-pressed",S.slow);paintEn();fix();pack(S.pat).catch(()=>{});show(S.tab);offline()}).catch(()=>$("foot").textContent="Couldn't load. Open it once with a connection and it will work offline after that.");
 document.fonts?.ready.then(hh);

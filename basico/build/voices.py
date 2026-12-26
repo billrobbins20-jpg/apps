@@ -3,10 +3,11 @@ Needs: pip install kokoro-onnx onnx, ffmpeg; the Kokoro fp32 ONNX model and voic
 Usage: KOKORO=model.onnx VOICES=voicedir WORK=cachedir python voices.py 0/1, then: python voices.py pack"""
 import os,sys,json,hashlib,subprocess,re,numpy as np
 from sentences import build
+import quick
 W=os.environ["WORK"];os.makedirs(W,exist_ok=True);H=os.path.dirname(os.path.abspath(__file__))
 def plain(s): return re.sub(r"<[^>]+>","",s)
 def jobs():
-    _,a=build()
+    _,a=build(); a+=quick.build()[1]
     for c in json.load(open(H+"/words.json")):
         for i,l in enumerate(c.get("lines",[])): a+=[("w_"+c["id"],f"{i}q",plain(l["q"]),"ef_dora"),("w_"+c["id"],f"{i}a",plain(l["a"]),"em_alex")]
         for i,w in enumerate(c.get("words",[])):
@@ -45,7 +46,7 @@ def pack():
     for g,k,t,v in jobs():
         b=open(path(t,v),"rb").read(); o=out.setdefault(g,bytearray()); idx.setdefault(g,{})[k]=[len(o),len(b)]; o+=b
     for g,o in out.items(): open(f"{H}/../voices-2/{g}.mp3","wb").write(o)
-    d,_=build(); d["W"]=json.load(open(H+"/words.json"))
+    d,_=build(); d["Q"]=quick.build()[0]; d["W"]=json.load(open(H+"/words.json"))
     json.dump(d,open(H+"/../data.json","w"),ensure_ascii=False,separators=(",",":"))
     json.dump(idx,open(H+"/../voices-2/index.json","w"),ensure_ascii=False,separators=(",",":"))
     print({g:len(o)//1024 for g,o in out.items()},"KB; total MB",sum(map(len,out.values()))/1e6)

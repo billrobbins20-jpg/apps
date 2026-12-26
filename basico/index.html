@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Español básico</title>
-<meta name="claude:search" content="A Spanish practice app built around a sentence builder: pick how the sentence starts, who it is about, what and when, switch it between statement, question and no, and hear the whole sentence. A test mode gives the English and asks for the Spanish pieces. Also has picture cards for colours, days, months, numbers, clothes, food and more, all with recorded Spanish voices, on warm yellow and night navy.">
+<meta name="claude:search" content="A Spanish practice app built around a sentence builder: pick how the sentence starts, who it is about, what and when, switch it between statement, question and no, and hear the whole sentence. A test mode gives the English and asks for the Spanish pieces, and Quick-fire has you type or say whole sentences from colour-coded blocks and marks how close you were. Also has picture cards for colours, days, months, numbers, clothes, food and more, all with recorded Spanish voices, on warm yellow and night navy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Básico"><meta name="theme-color" content="#fff8e6">
@@ -47,6 +47,11 @@ h2{font-size:18px;margin:20px 0 8px;display:flex;align-items:baseline;gap:8px}h2
 .l{display:block;width:100%;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;text-align:start;margin-bottom:10px}.l .q{display:block}.l .a{display:block}.l .a b{color:light-dark(#d63f22,#ff8a70)}
 .c.on,.l.on{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
 .noen .en{display:none}.hid .es,.hid .a{filter:blur(8px)}.hid .shown .es,.hid .shown .a{filter:none}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin-bottom:6px}.qdots{display:flex;gap:5px}.qdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}.qdots .d{background:var(--ink)}.qdots .cur{background:var(--hot);border-color:var(--hot)}
+#qcard{position:static}.qb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.b{background:var(--c);color:#fff;border-radius:12px;padding:6px 11px 8px;line-height:1.2;border:3px solid transparent;max-width:100%}.b small,.b span,.b em{display:block;font-size:14px;font-style:normal}.b strong{display:block;font-size:21px}.b em{font-weight:700;margin-top:3px}
+.b.near,.b.miss{border-color:var(--ink);border-style:dashed}.b.miss{border-style:solid}.sec{font-weight:400}
+#qin{width:100%;font:600 20px Outfit,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px 14px}#qin:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+.full{font-size:22px;font-weight:700;line-height:1.2;margin:10px 2px}.qall{font-size:18px;font-weight:600;line-height:1.5;margin:10px 0}.qtime{height:12px;border-radius:6px;background:var(--card);overflow:hidden;margin:4px 0 8px}.qtime i{display:block;height:100%;width:0;background:var(--hot)}
 .foot{font-size:14px;color:var(--soft);text-align:center;margin-top:28px}
 </style>
 <header><div class="top"><h1 id="ttl">Frases</h1><button class="pill" id="slow" aria-pressed="false">Slow</button></div><nav class="tabs" id="tabs"></nav></header>
@@ -62,15 +67,17 @@ h2{font-size:18px;margin:20px 0 8px;display:flex;align-items:baseline;gap:8px}h2
 <p class="tip" id="tip"></p>
 <div id="s5"><h2>My sentences <small id="scount"></small></h2><div class="row" id="srow" style="margin-top:0"><button class="pill" id="sall" aria-pressed="false">Loop them</button></div><div id="slist"></div></div>
 </main>
+<main id="mq" hidden><div class="seg"><button id="qm0" aria-pressed="true">Type it</button><button id="qm1" aria-pressed="false">Say it</button></div><section class="out" id="qcard"></section><p class="tip" id="qtip"></p><div class="row" id="qg"></div><div class="row"><button class="pill" id="qen" aria-pressed="true">English in the blocks</button></div><p class="note">The blocks are in Spanish order. Who it's about is hidden inside the verb, so <b>vas</b> already means you. Skip accents and ñ if you like, they aren't marked.</p></main>
 <main id="mw" hidden><div class="row" style="margin-top:0"><button class="pill" id="shadow" aria-pressed="false">Shadow</button><button class="pill" id="hide" aria-pressed="false">Test me</button><button class="pill" id="en" aria-pressed="false">English</button></div><p class="note" id="wst" aria-live="polite"></p><div id="wbody"></div></main>
 <p class="foot" id="foot"></p>
+<script src="quick.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("eb_"+k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("eb_"+k,JSON.stringify(v))}catch(e){}}};
 const cap=s=>s[0].toUpperCase()+s.slice(1),rnd=a=>a[Math.random()*a.length|0],shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const PER=[["yo","I","#c23f20"],["tú","you","#1f7f74"],["ella","she","#7a45c4"],["nosotros","we","#946200"],["ellos","they","#1a5fd0"]];
 const MODE={p:"Statement",q:"Question",n:"No"};
-let P,T,W,IX;
+let P,T,W,IX,QF;
 
 /* ---- audio: one mp3 per section, index.json says where each clip sits ---- */
 const a=new Audio(),packs={};let run=0,url="",unlocked=false,timer=0;
@@ -168,14 +175,14 @@ const paintEn=()=>{$("mw").classList.toggle("noen",!S.en);$("en").setAttribute("
 
 /* ---- tabs ---- */
 $("slow").onclick=()=>{S.slow=!S.slow;save();$("slow").setAttribute("aria-pressed",S.slow);a.playbackRate=S.slow?.72:1};
-const show=id=>{stop();S.tab=id;save();const f=id==="frases",c=W.find(x=>x.id===id);[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.id==="tb_"+id));$("tb_"+id).scrollIntoView({inline:"center",block:"nearest"});$("mf").hidden=!f;$("mw").hidden=f;$("ttl").textContent=f?"Frases":c.name.replace(/^\S+\s/,"");if(f)setTest(testing);else{pack("w_"+id).catch(()=>{});drawWords(c)}scrollTo(0,0);hh()};
+const show=id=>{stop();QF.close();S.tab=id;save();const f=id==="frases",qk=id==="quick",c=W.find(x=>x.id===id);[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.id==="tb_"+id));$("tb_"+id).scrollIntoView({inline:"center",block:"nearest"});$("mf").hidden=!f;$("mq").hidden=!qk;$("mw").hidden=f||qk;$("ttl").textContent=f?"Frases":qk?"Quick-fire":c.name.replace(/^\S+\s/,"");if(f)setTest(testing);else if(qk)QF.open();else{pack("w_"+id).catch(()=>{});drawWords(c)}scrollTo(0,0);hh()};
 const hh=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+6+"px");addEventListener("resize",hh);
 
 /* ---- start, then store every voice for offline use ---- */
 const offline=async()=>{if(!("serviceWorker"in navigator))return;if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true});try{const r=await navigator.serviceWorker.register("sw.js");r.update().catch(()=>{});await navigator.serviceWorker.ready;const ca=await caches.open("basico-voices-2"),gs=Object.keys(IX);let n=0;
   for(const g of gs){const u="voices-2/"+g+".mp3";if(!await ca.match(u)){$("foot").textContent=`Saving voices for offline: ${n} of ${gs.length}`;await ca.add(u)}n++}$("foot").textContent="All voices saved. Works offline."}catch(e){}};
-Promise.all(["data.json","voices-2/index.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,ix])=>{P=d.P;T=d.T;W=d.W;IX=ix;if(S.tab!=="frases"&&!W.find(x=>x.id===S.tab))S.tab="frases";
- $("tabs").innerHTML=[["frases","Frases"],...W.map(c=>[c.id,c.name])].map(([i,n])=>`<button id="tb_${i}">${esc(n)}</button>`).join("");["frases",...W.map(c=>c.id)].forEach(i=>$("tb_"+i).onclick=()=>show(i));
+Promise.all(["data.json","voices-2/index.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,ix])=>{P=d.P;T=d.T;W=d.W;IX=ix;QF=Quick(d.Q,{$,esc,play,stop,pack,ls});if(!["frases","quick"].includes(S.tab)&&!W.find(x=>x.id===S.tab))S.tab="frases";
+ $("tabs").innerHTML=[["frases","Frases"],["quick","Quick-fire"],...W.map(c=>[c.id,c.name])].map(([i,n])=>`<button id="tb_${i}">${esc(n)}</button>`).join("");["frases","quick",...W.map(c=>c.id)].forEach(i=>$("tb_"+i).onclick=()=>show(i));
  $("slow").setAttribute("aria-pressed",S.slow);paintEn();fix();pack(S.pat).catch(()=>{});show(S.tab);offline()}).catch(()=>$("foot").textContent="Couldn't load. Open it once with a connection and it will work offline after that.");
 document.fonts?.ready.then(hh);
 }</script></body></html>

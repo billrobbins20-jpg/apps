@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Shadowing loop</title><meta name="robots" content="noindex"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shadowing"><meta name="theme-color" content="#f7c52b"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light dark;--bg:light-dark(#f7c52b,#12304f);--ink:light-dark(#0d2a47,#fff3cd);--on:light-dark(#0d2a47,#f7c52b);--onink:light-dark(#fff,#0d2a47)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Outfit,system-ui,sans-serif}main{max-width:440px;margin:auto;padding:72px 20px}
+h1{font-size:34px;line-height:1.05;margin:0 0 20px;font-weight:600}label{display:block;margin-bottom:6px}
+input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;border:2px solid var(--ink);padding:0 14px}input{background:transparent;color:inherit;margin-bottom:12px}button{background:var(--on);color:var(--onink);font-weight:600;cursor:pointer}#m{min-height:26px;margin:14px 0 0}[hidden]{display:none}</style></head><body><main>
+<h1>Shadowing loop</h1><form id="f" hidden><label for="p">Passcode</label><input id="p" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="b">Unlock</button></form><p id="m" role="status">Loading…</p></main>
+<script>{
+const $=i=>document.getElementById(i),say=t=>$('m').textContent=t;
+const db=()=>new Promise((y,n)=>{const r=indexedDB.open('shadowing',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const get=async()=>{try{const d=await db();return await new Promise((y,n)=>{const r=d.transaction('k').objectStore('k').get('key');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)})}catch{return null}};
+const put=async v=>{try{const d=await db();await new Promise((y,n)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,'key');t.oncomplete=y;t.onerror=()=>n(t.error)})}catch{}};
+const open_=async(key,buf)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.slice(28)));
+const show=h=>{document.open();document.write(h);document.close()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+(async()=>{let buf;try{const r=await fetch('data.bin');if(!r.ok)throw 0;buf=await r.arrayBuffer()}catch{say('Could not load the phrases. Check your connection and open it again.');return}
+const k=await get();if(k){try{return show(await open_(k,buf))}catch{}}
+say('');$('f').hidden=false;
+$('f').onsubmit=async e=>{e.preventDefault();const p=$('p').value.toLowerCase().replace(/[^a-z]/g,'');if(!p)return say('Type the passcode first.');$('b').disabled=true;say('Unlocking…');
+try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:buf.slice(0,16),iterations:600000},m,{name:'AES-GCM',length:256},false,['decrypt']);const h=await open_(key,buf);await put(key);show(h)}catch{$('b').disabled=false;say('That passcode did not work. Check the words and try again.')}}
+})()}</script></body></html>
